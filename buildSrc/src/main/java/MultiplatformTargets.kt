@@ -8,7 +8,8 @@ enum class TargetGroup {
     NATIVE_OTHERS_TESTABLE,
     JS,
     JVM,
-    NON_APPLE_TESTABLE
+    NON_APPLE_TESTABLE,
+    JVM_APPLE
 }
 
 private enum class Targets {
@@ -37,6 +38,7 @@ fun KotlinMultiplatformExtension.setupTargets(project: Project) {
         TargetGroup.NATIVE_OTHERS_TESTABLE -> listOf(Targets.NATIVE_OTHERS_TESTABLE)
         TargetGroup.JS -> listOf(Targets.JS)
         TargetGroup.JVM -> listOf(Targets.JVM)
+        TargetGroup.JVM_APPLE -> listOf(Targets.JVM, Targets.NATIVE_APPLE)
         TargetGroup.NON_APPLE_TESTABLE -> listOf(Targets.JVM, Targets.JS, Targets.NATIVE_OTHERS_TESTABLE)
     }
 

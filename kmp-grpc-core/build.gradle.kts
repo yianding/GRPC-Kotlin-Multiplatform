@@ -234,7 +234,10 @@ buildConfig {
         topLevelConstants = true
     }
 
-    buildConfigField("Boolean", "ENABLE_TRACE_LOGGING", "${!buildAsRelease}")
+    // Trace logging from the Rust native lib (kmp_grpc_native) is OFF by default.
+    // Re-enable for debugging the cinterop layer with: -PkmpGrpcTrace=true
+    val enableTraceLogging = (project.findProperty("kmpGrpcTrace") as? String)?.toBoolean() ?: false
+    buildConfigField("Boolean", "ENABLE_TRACE_LOGGING", "$enableTraceLogging")
 }
 
 val compileNativeCodeTask = tasks.register("compileNativeCode", Exec::class.java) {
