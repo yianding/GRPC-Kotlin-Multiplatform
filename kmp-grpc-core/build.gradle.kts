@@ -111,6 +111,7 @@ kotlin {
 
         jvmTest {
             dependsOn(nativeJvmTest)
+        }
 
         androidMain {
             dependsOn(androidJvmCommon)
@@ -118,7 +119,6 @@ kotlin {
             dependencies {
                 implementation(libs.grpc.okhttp)
             }
-        }
         }
 
         nativeMain {
