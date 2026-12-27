@@ -208,6 +208,8 @@ android {
     namespace = "io.github.timortel.kmpgrpc.core"
 
     compileSdk = libs.versions.androidCompileSdk.get().toInt()
+    // 本机 SDK 只装了 36.0.0，避免 AGP 再去下载 35.0.0。
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         minSdk = libs.versions.androidMinSdk.get().toInt()
