@@ -23,7 +23,8 @@ actual class Channel private constructor(
      * The interceptor associated with this channel, or null.
      */
     internal val interceptor: CallInterceptor,
-    internal val keepAliveConfig: KeepAliveConfig
+    internal val keepAliveConfig: KeepAliveConfig,
+    private val maxInboundMessageSize: Int
 ) : NativeJsChannel() {
 
     /*
@@ -58,7 +59,8 @@ actual class Channel private constructor(
             enable_keepalive = enableKeepalive,
             keepalive_time_nanos = keepAliveTime.inWholeNanoseconds.toULong(),
             keepalive_timeout_nanos = keepAliveTimeout.inWholeNanoseconds.toULong(),
-            keepalive_without_calls = keepAliveWithoutCalls
+            keepalive_without_calls = keepAliveWithoutCalls,
+            max_inbound_message_size = maxInboundMessageSize.coerceAtLeast(0).toULong()
         ) ?: throw IllegalArgumentException("$host is not a valid uri.")
 
         if (!usePlaintext) {
@@ -110,6 +112,8 @@ actual class Channel private constructor(
 
         private var keepAliveConfig: KeepAliveConfig = KeepAliveConfig.Disabled
 
+        private var maxInboundMessageSize: Int = 0
+
         actual companion object {
             actual fun forAddress(
                 name: String,
@@ -136,6 +140,10 @@ actual class Channel private constructor(
 
         actual fun withKeepAliveConfig(config: KeepAliveConfig): Builder = apply {
             keepAliveConfig = config
+        }
+
+        actual fun withMaxInboundMessageSize(bytes: Int): Builder = apply {
+            maxInboundMessageSize = bytes
         }
 
         actual fun withTrustedCertificates(vararg certificates: Certificate): Builder {
@@ -166,7 +174,8 @@ actual class Channel private constructor(
                 trustOnlyProvidedCertificates = trustOnlyProvidedCertificates,
                 identity = identity,
                 interceptor = interceptor,
-                keepAliveConfig = keepAliveConfig
+                keepAliveConfig = keepAliveConfig,
+                maxInboundMessageSize = maxInboundMessageSize
             )
         }
     }

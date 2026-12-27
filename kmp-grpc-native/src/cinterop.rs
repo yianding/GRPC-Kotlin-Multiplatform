@@ -39,6 +39,7 @@ impl RequestChannel {
 
 pub struct RustChannelBuilder {
     pub _endpoint: Option<Endpoint>,
+    pub max_inbound_message_size: usize,
 }
 
 pub struct RustTlsConfigBuilder {
@@ -50,6 +51,7 @@ pub struct RustTlsConfigBuilder {
  */
 pub struct RustChannel {
     pub _channel: Channel,
+    pub max_inbound_message_size: usize,
 }
 
 /**
@@ -70,6 +72,7 @@ pub extern "C" fn channel_builder_create(
     keepalive_time_nanos: u64,
     keepalive_timeout_nanos: u64,
     keepalive_without_calls: bool,
+    max_inbound_message_size: u64,
 ) -> *mut RustChannelBuilder {
     trace!("channel_builder_create()");
 
@@ -98,6 +101,7 @@ pub extern "C" fn channel_builder_create(
 
             Box::into_raw(Box::new(RustChannelBuilder {
                 _endpoint: Some(endpoint),
+                max_inbound_message_size: usize::try_from(max_inbound_message_size).unwrap_or(0),
             }))
         }
     }
@@ -308,11 +312,16 @@ pub extern "C" fn channel_builder_build(builder: *mut RustChannelBuilder) -> *mu
     let _guard = TOKIO_RT.enter();
 
     let channel = unsafe {
+        let max_inbound_message_size = builder
+            .as_ref()
+            .map(|b| b.max_inbound_message_size)
+            .unwrap_or(0);
         match builder.as_mut().and_then(|b| b._endpoint.take()) {
             Some(endpoint) => {
                 trace!("channel_builder_build() -> built channel");
                 Box::into_raw(Box::new(RustChannel {
                     _channel: endpoint.connect_lazy(),
+                    max_inbound_message_size,
                 }))
             }
             None => {

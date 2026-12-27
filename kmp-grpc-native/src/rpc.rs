@@ -119,8 +119,8 @@ pub unsafe extern "C" fn rpc_implementation(
         decode: deserialize_response,
     };
 
-    let native_channel = match channel.map(|c| c._channel.clone()) {
-        Some(c) => { c }
+    let (native_channel, max_inbound_message_size) = match channel {
+        Some(c) => (c._channel.clone(), c.max_inbound_message_size),
         None => {
             on_done_error(user_data, "no channel provided", on_done);
             return null_mut();
@@ -136,6 +136,7 @@ pub unsafe extern "C" fn rpc_implementation(
             on_initial_metadata_received,
             user_data,
             native_channel,
+            max_inbound_message_size,
             request_receiver,
             metadata,
             path,
@@ -158,6 +159,7 @@ unsafe fn create_rpc_future(
     on_initial_metadata_received: RpcOnInitialMetadataReceived,
     user_data: RawPtr,
     channel: Channel,
+    max_inbound_message_size: usize,
     request_receiver: Receiver<RawPtr>,
     metadata: Box<RustMetadata>,
     path: PathAndQuery,
@@ -242,7 +244,7 @@ unsafe fn create_rpc_future(
 
         let start_streaming_result: Result<RpcResult<Response<Streaming<RawPtr>>>, String> = tokio::select! {
             r = async {
-                match build_and_wait_for_grpc(channel).await {
+                match build_and_wait_for_grpc(channel, max_inbound_message_size).await {
                     Ok(mut grpc) => {
                         match grpc.streaming(request_stream, path, codec)
                             .await {
@@ -361,9 +363,15 @@ unsafe fn create_rpc_future(
 
 async fn build_and_wait_for_grpc(
     channel: Channel,
+    max_inbound_message_size: usize,
 ) -> Result<Grpc<Channel>, String> {
     trace!("build_and_wait_for_grpc()");
     let mut grpc = Grpc::new(channel);
+    if max_inbound_message_size > 0 {
+        // 0 means "use tonic's default" (4 MiB). Set explicitly so large response
+        // messages (e.g. friend avatars returned inline) can be received.
+        grpc = grpc.max_decoding_message_size(max_inbound_message_size);
+    }
     trace!("build_and_wait_for_grpc() - grpc.new() returned");
     
     match grpc.ready().await {

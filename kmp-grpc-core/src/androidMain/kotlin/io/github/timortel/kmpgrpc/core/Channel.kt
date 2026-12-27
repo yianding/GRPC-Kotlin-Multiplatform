@@ -50,6 +50,10 @@ actual class Channel private constructor(val channel: ManagedChannel) {
             }
         }
 
+        actual fun withMaxInboundMessageSize(bytes: Int): Builder = apply {
+            impl.maxInboundMessageSize(bytes)
+        }
+
         actual fun withTrustedCertificates(vararg certificates: Certificate): Builder {
             return withTrustedCertificates(certificates.toList())
         }

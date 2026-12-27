@@ -34,6 +34,18 @@ expect class Channel {
         fun withKeepAliveConfig(config: KeepAliveConfig): Builder
 
         /**
+         * Sets the maximum size in bytes of a single inbound (response) message accepted
+         * by this channel. Messages larger than this limit fail the call with
+         * `RESOURCE_EXHAUSTED`.
+         *
+         * Defaults to the underlying gRPC implementation's default (4 MiB on JVM, Android
+         * and Native).
+         *
+         * @note Supported on JVM/Android and Native targets only. Calling this method has no effect on JS/Wasm targets.
+         */
+        fun withMaxInboundMessageSize(bytes: Int): Builder
+
+        /**
          * Adds all given [certificates] to the set of trusted root certificates used
          * by this channel. Both CA certificates and self-signed/leaf certificates are
          * accepted.
