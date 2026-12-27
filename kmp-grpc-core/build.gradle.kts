@@ -255,7 +255,7 @@ val compileNativeCodeTask = tasks.register("compileNativeCode", Exec::class.java
     val profile = if (buildAsRelease) "release" else "dev"
     val targetGroup = when (val targetGroup = project.getTargetGroup()) {
         TargetGroup.ALL -> "all"
-        TargetGroup.NATIVE_APPLE -> "apple_test"
+        TargetGroup.NATIVE_APPLE, TargetGroup.JVM_APPLE -> "apple_test"
         TargetGroup.NATIVE_OTHERS_TESTABLE -> "other_test"
         else -> throw IllegalStateException("target group $targetGroup does not include any native targets")
     }
